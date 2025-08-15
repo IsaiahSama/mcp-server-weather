@@ -1,5 +1,7 @@
+
 from typing import Any
 import httpx
+import sys
 from mcp.server.fastmcp import FastMCP
 
 mcp = FastMCP("weather")
@@ -21,6 +23,7 @@ async def make_openmeteo_request(url: str) -> dict[str, Any] | None:
             response.raise_for_status()
             return response.json()
         except Exception as e:
+            print(f"Error in make_openmeteo_request: {e}", file=sys.stderr)
             return None
 
 @mcp.tool()
@@ -39,4 +42,8 @@ async def get_current_weather(latitude: float, longitude: float) -> str:
 # End code
 
 if __name__ == "__main__":
-    mcp.run(transport="stdio")
+    try:
+        mcp.run(transport="stdio")
+    except Exception as e:
+        print(f"Error in MCP server: {e}", file=sys.stderr)
+        raise
